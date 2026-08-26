@@ -1,0 +1,22 @@
+{
+  "upstream": "https",
+  "module_id": "rembg",
+  "module_name": "//github.com/danielgatis/rembg:RemBG 智能去背景",
+  "module_version": "2.2.0",
+  "adapted_from": "https://github.com/PegionFish/EntryPoint",
+  "entrypoint_commit": "d74d40f1",
+  "synced_at": "2026-08-26",
+  "models": [
+    "birefnet-general-244",
+    "isnet-anime",
+    "isnet-general-use",
+    "isnet-portrait",
+    "u2net",
+    "u2net_cloth_seg",
+    "u2net_human_seg",
+    "u2netp"
+  ],
+  "module_ids": [
+    "rembg"
+  ]
+}
