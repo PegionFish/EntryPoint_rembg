@@ -1,7 +1,7 @@
 {
-  "upstream": "https",
+  "upstream": "https://github.com/danielgatis/rembg",
   "module_id": "rembg",
-  "module_name": "//github.com/danielgatis/rembg:RemBG 智能去背景",
+  "module_name": "RemBG 智能去背景",
   "module_version": "2.2.0",
   "adapted_from": "https://github.com/PegionFish/EntryPoint",
   "entrypoint_commit": "d74d40f1",
