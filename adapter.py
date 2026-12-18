@@ -72,18 +72,28 @@ class ModelLocalMissingError(RuntimeError):
     """请求的模型本地权重缺失：明确报错而非让 rembg 静默联网下载。"""
 
 
+class ModelSelectionError(ValueError):
+    """params.model 指定了未知变体（→400 INVALID_PARAMS）。"""
+
+
 def resolve_local_model_dir(model_name: str) -> Optional[Path]:
     """解析 model_name 的本地权重目录（目录内须有 <model_name>.onnx）。
 
     优先级：EP_MODELS_ROOT 下按 target_dir 映射解析的变体目录 →
     激活变体目录 EP_MODEL_DIR（仅当请求的就是激活模型）。均未命中返回 None。
+    未知变体 id（既不在 MODEL_TARGET_DIRS 也不是激活模型）直接抛
+    ModelSelectionError，绝不回退 EP_MODEL_DIR / 静默换模型。
     """
+    if model_name not in MODEL_TARGET_DIRS and model_name != EP_MODEL_NAME:
+        raise ModelSelectionError(
+            f"未知的模型变体: {model_name!r}；可选: {', '.join(MODEL_TARGET_DIRS)}"
+        )
     expected = f"{model_name}.onnx"
     candidates: list[Path] = []
     target = MODEL_TARGET_DIRS.get(model_name)
     if target and EP_MODELS_ROOT:
         candidates.append(Path(EP_MODELS_ROOT) / target)
-    if EP_MODEL_DIR:
+    if EP_MODEL_DIR and (model_name == EP_MODEL_NAME or not EP_MODEL_NAME):
         candidates.append(Path(EP_MODEL_DIR))
     for d in candidates:
         if (d / expected).is_file():
@@ -413,7 +423,9 @@ async def predict_remove_bg(
 
     # params（executor 注入/用户参数）覆盖平铺表单默认值
     if "model" in params:
-        model_override = str(params.get("model") or model_override)
+        requested_model = str(params.get("model") or "").strip()
+        if requested_model:
+            model_override = requested_model
     if "alpha_matting" in params:
         alpha_matting = _parse_bool(params.get("alpha_matting"), False)
     if "post_process" in params:
@@ -444,6 +456,9 @@ async def predict_remove_bg(
         # 获取方式），绝不让 rembg 静默联网下载
         logger.error("Model weights missing: %s", exc)
         return _error(503, "MODEL_NOT_LOADED", str(exc))
+    except ModelSelectionError as exc:
+        logger.warning("Unknown model variant requested: %s", exc)
+        return _error(400, "INVALID_PARAMS", str(exc))
     except Exception as exc:
         logger.exception("Inference failed")
         return _error(500, "INFERENCE_ERROR", f"Inference error: {exc}")

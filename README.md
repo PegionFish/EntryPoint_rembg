@@ -118,3 +118,12 @@ curl -X POST http://127.0.0.1:8900/predict/remove_bg \
 ## 许可
 
 MIT
+
+## 模型下载源（2026-12-13 ModelScope 核实）
+
+- `u2net`：已改 ModelScope 直链 `AI-ModelScope/u2net`（`u2net.onnx` 的 sha256 与原 GitHub
+  release 资产逐字节一致，文件名不变）。
+- 其余 6 个变体（`isnet-general-use` / `birefnet-general` / `u2netp` / `u2net_human_seg` /
+  `isnet-anime` / `u2net_cloth_seg`）：ModelScope 无同款 ONNX（`zhiliaomatters/danielgatis-rembg`
+  只有 `birefnet-general-lite.onnx`；`onnx-community/ISNet-ONNX` 为 AGPL-3.0 且文件不同）
+  → **保留 danielgatis/rembg GitHub Release 直链**。
